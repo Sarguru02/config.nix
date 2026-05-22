@@ -31,6 +31,7 @@ in
     zsh-powerlevel10k
     tmux
     flake.self.packages.${system}.vopener
+    flake.self.packages.${system}.zmx-select
     ledger
     flake.inputs.my-nvim.packages.${system}.default
     delta
@@ -47,7 +48,15 @@ in
   programs = {
     # Better `cat`
     bat.enable = true;
-    fzf.enable = true;
+    fzf = { 
+      enable = true; 
+      defaultOptions = [
+        "--color=fg:#c0caf5,hl:#2ac3de,fg+:#c0caf5,bg+:#283457,hl+:#2ac3de
+         --color=info:#7aa2f7,prompt:#2ac3de,pointer:#ff007c,marker:#ff5da0
+         --color=spinner:#ff007c,header:#ff9e64,query:#c0caf5,border:#27a1b9
+         --color=separator:#ff9e64,gutter:#283457"
+      ];
+    };
     jq.enable = true;
     btop.enable = true;
     # Tmate terminal sharing.
@@ -58,7 +67,7 @@ in
     zmx = {
       enable = true;
       enableZshCompletions = true;
-      package = flake.inputs.zmx.packages.${pkgs.system}.default;
+      package = flake.self.packages.${pkgs.system}.zmx;
     };
   };
 }
