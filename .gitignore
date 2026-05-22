@@ -7,3 +7,5 @@ apm_modules/
 apm_modules
 /apm.yml
 /apm.lock.yaml
+/.agents/skills
+/.opencode/agents
