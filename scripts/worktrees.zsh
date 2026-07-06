@@ -1,17 +1,28 @@
 #! /usr/bin/env sh
 
+_wls_names() {
+  git worktree list --porcelain |
+    awk '
+      /^worktree / {
+        name = $2
+        sub(".*/", "", name)
+        print name
+      }
+    '
+}
+
 wls() {
   local current="${${$(git rev-parse --show-toplevel)}:t}"
 
-  git worktree list --porcelain |
+  _wls_names |
     awk -v cur="$current" '
-      /^worktree / {
-        name=$2
-        sub(".*/","",name)
-        if (name == cur) print "* " name
-        else print "  " name
-      }
-    '
+    {
+      if ($0 == cur)
+        print "* " $0
+      else
+        print "  " $0
+    }
+  '
 }
 
 cw() {
@@ -70,10 +81,17 @@ mkwt() {
   root="${root:h}"
 
   # ensure branch exists
-  git show-ref --verify --quiet "refs/heads/$branch" || {
-    echo "branch does not exist: $branch"
-    return 1
-  }
+  if ! git show-ref --verify --quiet "refs/heads/$branch"; then
+    read -q "reply?Branch '$branch' does not exist. Create it? [y/N] "
+    echo
+
+    if [[ $reply =~ '^[Yy]$' ]]; then
+      git branch "$branch" || return 1
+    else
+      echo "Aborted."
+      return 1
+    fi
+  fi
 
 
   adjectives=(alpha beta gamma red blue green swift calm lunar cosmic)
@@ -89,7 +107,53 @@ mkwt() {
   wt_path="$root/.worktrees/$name"
 
 
-  git worktree add "$wt_path" "$branch"
+  git worktree add "$wt_path" "$branch" || return 1
 
   echo $name
 }
+
+#compdef cw
+_cw_completions(){
+  local context state
+
+  _arguments -C \
+    '1:worktree:->worktree'
+
+  case $state in 
+    worktree)
+      worktrees=("${(@f)$(_wls_names)}")
+      _describe 'worktrees' worktrees
+      ;;
+  esac
+}
+compdef _cw_completions cw
+
+#compdef wrm
+_wrm_completions(){
+  local context state
+
+  _arguments -C \
+    '1:worktree:->worktree'
+
+  case $state in
+    worktree)
+      worktrees=("${(@f)$(_wls_names)}")
+      _describe 'worktrees' worktrees
+      ;;
+  esac
+}
+compdef _wrm_completions wrm
+
+#compdef mkwt
+_mkwt() {
+    local -a branches
+
+    branches=("${(@f)$(
+        git for-each-ref \
+            --format='%(refname:short)' \
+            refs/heads 2>/dev/null
+    )}")
+
+    _describe 'local branches' branches
+}
+compdef _mkwt mkwt
