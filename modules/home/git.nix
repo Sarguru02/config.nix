@@ -19,6 +19,7 @@
           ci = "commit";
         };
         init.defaultBranch = "master";
+        push.autoSetupRemote = true;
       };
     };
     lazygit = {
