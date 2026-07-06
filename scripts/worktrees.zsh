@@ -121,7 +121,9 @@ _cw_completions(){
 
   case $state in 
     worktree)
+      current="${${$(git rev-parse --show-toplevel)}:t}"
       worktrees=("${(@f)$(_wls_names)}")
+      worktrees=("${(@)worktrees:#$current}")
       _describe 'worktrees' worktrees
       ;;
   esac
@@ -137,7 +139,9 @@ _wrm_completions(){
 
   case $state in
     worktree)
+      current="${${$(git rev-parse --show-toplevel)}:t}"
       worktrees=("${(@f)$(_wls_names)}")
+      worktrees=("${(@)worktrees:#$current}")
       _describe 'worktrees' worktrees
       ;;
   esac
