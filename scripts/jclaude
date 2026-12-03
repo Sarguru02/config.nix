@@ -1,7 +1,7 @@
 function jclaude() {
     # Read JUSPAY_API_KEY from last line of ~/xynekey (format: "key: value")
     JUSPAY_API_KEY=$(tail -1 ~/xynekey | cut -d':' -f2- | xargs)
-    
+
     MODEL=$(curl -X GET \
       'https://grid.ai.juspay.net/models?return_wildcard_routes=false&include_model_access_groups=false&only_model_access_groups=false&include_metadata=false' \
       -H 'accept: application/json' \

@@ -119,7 +119,7 @@ _cw_completions(){
   _arguments -C \
     '1:worktree:->worktree'
 
-  case $state in 
+  case $state in
     worktree)
       current="${${$(git rev-parse --show-toplevel)}:t}"
       worktrees=("${(@f)$(_wls_names)}")
