@@ -5,7 +5,6 @@ let
 in
 {
   # Search for packages here: https://search.nixos.org/packages
-  imports = [ flake.inputs.zmx.homeManagerModules.default ];
   home.packages = with pkgs; [
     omnix
 
@@ -36,9 +35,6 @@ in
     delta
     just
     flake.self.packages.${system}.jclaude
-
-    signal-desktop
-    wezterm
   ]
   # macOS-only packages
   ++ lib.optional isDarwin vlc-bin-universal
@@ -50,15 +46,5 @@ in
     fzf.enable = true;
     jq.enable = true;
     btop.enable = true;
-    # Tmate terminal sharing.
-    tmate = {
-      enable = true;
-      #host = ""; #In case you wish to use a server other than tmate.io 
-    };
-    zmx = {
-      enable = true;
-      enableZshCompletions = true;
-      package = flake.inputs.zmx.packages.${pkgs.system}.default;
-    };
   };
 }
